@@ -1,0 +1,55 @@
+name: iOS build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.0
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Flutter telepítése
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Szerver címe
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+        run: |
+          if [ -z "$API_BASE" ]; then
+            echo "::error::Hiányzik az API_BASE titok (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          printf "const localApiBase = '%s';\n" "$API_BASE" > lib/config_local.dart
+
+      - name: Fordítás aláírás nélkül
+        run: |
+          flutter --version
+          flutter pub get --enforce-lockfile
+          flutter build ios --release --no-codesign --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: IPA csomagolása
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/Payload/
+          cd dist
+          zip -qry MediaHub.ipa Payload
+          ls -lh MediaHub.ipa
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/MediaHub.ipa
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
