@@ -44,6 +44,7 @@ Válassz egyet. Mindkettő ingyenes Apple ID-val működik. Az Apple ID jelszav�
 
 | Jelenség | Teendő |
 |---|---|
+| „The job was not acquired by Runner” vagy sokáig sorban áll | A GitHubnál nincs szabad gép: indítsd újra, a **Run workflow** ablakban a másik géptípussal |
 | „Hiányzik az API_BASE titok” | Tároló → Settings → Secrets and variables → Actions → `API_BASE` = a szerver címe |
 | Az app nem indul, „nem megbízható fejlesztő” | A fenti **Megbízom** lépés kimaradt |
 | Egy hét után nem nyílik meg | Lejárt: telepítsd rá újra ugyanazt az `.ipa` fájlt |
